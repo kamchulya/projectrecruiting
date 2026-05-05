@@ -171,6 +171,7 @@ body{font-family:var(--font);background:var(--g50);color:var(--g900);min-height:
   <button class="nav-tab" onclick="go('bot')">WA-бот <span class="nb green">●</span></button>
   <button class="nav-tab" onclick="go('approvals')">Решения <span class="nb orange">3</span></button>
   <button class="nav-tab" onclick="go('analytics')">Аналитика</button>
+  <button class="nav-tab" onclick="go('onboard')">Онбординг-бот <span class="nb" style="background:var(--purple)">NEW</span></button>
 </nav>
 
 <!-- ══════════ DASHBOARD ══════════ -->
@@ -282,41 +283,76 @@ body{font-family:var(--font);background:var(--g50);color:var(--g900);min-height:
         <div class="ct">Шаг 1 — Создать бриф для руководителя</div>
         <div class="ai-box" style="margin-bottom:14px">
           <div class="ai-hd"><div class="ai-dot"></div>Как работает бриф</div>
-          <div class="ai-txt">Система создаёт форму-бриф и отправляет ссылку руководителю подразделения. Руководитель заполняет её сам. Когда бриф готов — Claude автоматически генерирует профиль должности и профиль кандидата.</div>
+          <div class="ai-txt">Система создаёт бриф, рекрутер заполняет базовые поля и добавляет критичные вопросы от начальника участка — они войдут в скрипт пре-интервью. Готовый бриф можно скачать PDF и отправить руководителю, или он получит ссылку на email.</div>
         </div>
         <div class="fr">
-          <div class="fg"><label>Название должности</label><input class="fi" value="Senior React Developer"></div>
-          <div class="fg"><label>Подразделение</label><input class="fi" value="Продуктовая команда"></div>
+          <div class="fg"><label>Название должности</label><input class="fi" value="Электромонтажник 4 разряда"></div>
+          <div class="fg"><label>Подразделение</label><input class="fi" value="Производственный участок №3"></div>
         </div>
-        <div class="fg"><label>Email руководителя подразделения</label><input class="fi" type="email" value="asem.bekova@company.kz"></div>
-        <div class="fg"><label>Комментарий рекрутера для руководителя (необязательно)</label><textarea class="fi fta">Асем, добрый день! Открываем вакансию Senior React Developer. Пожалуйста, заполните бриф — это займёт 5–7 минут.</textarea></div>
-        <div style="display:flex;justify-content:flex-end">
+        <div class="fr">
+          <div class="fg"><label>Email руководителя участка</label><input class="fi" type="email" value="seitkali.r@company.kz"></div>
+          <div class="fg"><label>Кол-во открытых позиций</label><input class="fi" type="number" value="3"></div>
+        </div>
+        <div class="fg"><label>Комментарий рекрутера (необязательно)</label><textarea class="fi fta" style="min-height:50px">Руслан, добрый день! Открываем 3 позиции на участок. Заполните бриф — займёт 5 минут. Особенно важны ваши критичные вопросы для отбора.</textarea></div>
+
+        <!-- Критичные вопросы от нач участка -->
+        <div style="margin-top:6px;margin-bottom:14px;border:1px solid var(--amber);border-radius:10px;overflow:hidden">
+          <div style="background:var(--amber-l);padding:10px 14px;display:flex;align-items:center;justify-content:space-between">
+            <div style="font-size:12px;font-weight:700;color:#7A4800;display:flex;align-items:center;gap:6px">
+              ⚡ Критичные вопросы от начальника участка
+              <span style="font-weight:400;color:#A06000">— войдут в скрипт пре-интервью бота</span>
+            </div>
+            <button class="btn btn-g btn-sm" onclick="addManagerQ()" style="border-color:var(--amber)">+ Добавить</button>
+          </div>
+          <div style="padding:10px 14px" id="mgr-qs">
+            <div class="q-item" style="background:white"><div class="q-num" style="color:var(--amber)">01</div><div class="q-txt">Есть ли допуск к работе с напряжением до 1000В и действующее удостоверение по электробезопасности?</div><button class="q-btn" onclick="this.closest('.q-item').remove()">✕</button></div>
+            <div class="q-item" style="background:white"><div class="q-num" style="color:var(--amber)">02</div><div class="q-txt">Готовы ли вы к работе в ночные смены и в выходные при плановом ТО?</div><button class="q-btn" onclick="this.closest('.q-item').remove()">✕</button></div>
+            <div class="q-item" style="background:white"><div class="q-num" style="color:var(--amber)">03</div><div class="q-txt">Есть ли опыт работы с кабельными трассами в условиях действующего производства?</div><button class="q-btn" onclick="this.closest('.q-item').remove()">✕</button></div>
+          </div>
+          <div style="padding:0 14px 10px;font-size:12px;color:var(--g400)">💡 Бот задаст эти вопросы каждому кандидату — ответы войдут в скор</div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <button class="btn btn-g" onclick="downloadBrief()" style="gap:6px">📄 Скачать бриф PDF</button>
           <button class="btn btn-p" onclick="wizNext(1)">Отправить бриф руководителю →</button>
         </div>
       </div>
     </div>
 
-    <!-- STEP 2: Brief sent -->
+    <!-- STEP 2: Brief sent + upload -->
     <div id="wiz-2" style="display:none">
       <div class="card">
-        <div style="text-align:center;padding:20px 0">
-          <div style="font-size:40px;margin-bottom:12px">📨</div>
-          <div style="font-size:17px;font-weight:700;color:var(--g900);margin-bottom:6px">Бриф отправлен Асем Бековой</div>
-          <div style="font-size:13px;color:var(--g400);margin-bottom:20px">asem.bekova@company.kz · Обычно отвечают в течение нескольких часов</div>
-          <div style="background:var(--g50);border-radius:10px;padding:14px;text-align:left;max-width:460px;margin:0 auto">
-            <div style="font-size:12px;font-weight:600;color:var(--g400);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Что содержит бриф</div>
-            <div style="font-size:13px;color:var(--g800);display:flex;flex-direction:column;gap:6px">
-              <div>• Почему открылась вакансия</div>
-              <div>• Основные задачи и зона ответственности</div>
-              <div>• Ключевые требования к кандидату</div>
-              <div>• Метрики успеха за первые 3 месяца</div>
-              <div>• Зарплатная вилка и условия работы</div>
-              <div>• Критичные вопросы от руководителя</div>
-            </div>
+        <div style="text-align:center;padding:16px 0 10px">
+          <div style="font-size:36px;margin-bottom:10px">📨</div>
+          <div style="font-size:17px;font-weight:700;color:var(--g900);margin-bottom:4px">Бриф отправлен Руслану Сейткали</div>
+          <div style="font-size:13px;color:var(--g400);margin-bottom:16px">seitkali.r@company.kz · Также скачан PDF для передачи лично</div>
+        </div>
+        <!-- Основной сценарий: интерактивная ссылка -->
+        <div style="border:2px solid var(--green);border-radius:10px;padding:16px;background:var(--green-l);margin-bottom:12px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+            <span style="font-size:16px">🔗</span>
+            <div style="font-size:13px;font-weight:700;color:var(--green-d)">Основной способ — интерактивная форма</div>
+            <span class="badge b-green" style="margin-left:auto">Рекомендуем</span>
           </div>
-          <div style="margin-top:20px;display:flex;gap:8px;justify-content:center">
-            <button class="btn btn-g" onclick="wizNext(2)">Симулировать получение брифа →</button>
+          <div style="font-size:13px;color:var(--g800);margin-bottom:12px">Руководитель получил письмо со ссылкой → открыл форму в браузере → заполнил и нажал «Отправить» → бриф пришёл в HireFlow автоматически. Рекрутер ничего не делает руками.</div>
+          <div style="background:white;border-radius:8px;padding:10px 12px;font-size:12px;color:var(--g600);font-family:var(--mono);margin-bottom:12px;display:flex;align-items:center;gap:8px">
+            <span>🔗</span> hireflow.kz/brief/abc123-xyz · Действительна 7 дней
           </div>
+          <button class="btn btn-s btn-sm" onclick="wizNext(2)">Симулировать — руководитель заполнил форму →</button>
+        </div>
+
+        <!-- Резервный сценарий: PDF -->
+        <div style="border:1px dashed var(--g200);border-radius:10px;padding:14px;background:white">
+          <div style="font-size:12px;font-weight:600;color:var(--g400);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em">Резервный вариант — загрузить заполненный PDF</div>
+          <div style="font-size:13px;color:var(--g600);margin-bottom:10px">Если руководитель на вахте без интернета — распечатал, заполнил вручную. Загрузите скан, Claude извлечёт данные.</div>
+          <label style="cursor:pointer;display:block">
+            <input type="file" accept=".pdf,.docx" style="display:none" onchange="uploadBrief(this)">
+            <div class="btn btn-g btn-sm" style="pointer-events:none"><span id="upload-lbl">📎 Загрузить заполненный бриф</span></div>
+          </label>
+          <div id="upload-ok" style="display:none;margin-top:8px;font-size:12px;color:var(--green-d);font-weight:600">✓ Бриф загружен — Claude читает...</div>
+        </div>
+        <div style="background:var(--g50);border-radius:10px;padding:12px;font-size:13px;color:var(--g800)">
+          <b>Что содержит бриф:</b> задачи и зона ответственности · требования к кандидату · метрики успеха · критичные вопросы от руководителя участка · зарплатная вилка
         </div>
       </div>
     </div>
@@ -743,7 +779,7 @@ function go(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
   document.getElementById(id).classList.add('active');
-  const m={dash:0,vac:1,cands:2,bot:3,approvals:4,analytics:5};
+  const m={dash:0,vac:1,cands:2,bot:3,approvals:4,analytics:5,onboard:6};
   if(id in m) document.querySelectorAll('.nav-tab')[m[id]].classList.add('active');
 }
 function notify(msg){
@@ -806,5 +842,175 @@ function tab(id){
   document.getElementById('p-'+id).classList.add('active');
 }
 </script>
+<!-- ══════════ ONBOARDING BOT ══════════ -->
+<div class="screen" id="onboard">
+  <div class="ph">
+    <div><div class="pt">Онбординг-бот</div><div class="ps">Новый сотрудник задаёт вопросы боту — не дёргает HR и руководителя</div></div>
+    <div style="display:flex;align-items:center;gap:8px"><span class="badge b-purple">● Бот активен</span><button class="btn btn-g btn-sm">Настройки</button></div>
+  </div>
+
+  <div class="g2">
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="ct">Диалог нового сотрудника с ботом</div>
+        <div class="wa-wrap">
+          <div class="wa-header">
+            <div class="wa-av" style="background:var(--purple)">OB</div>
+            <div><div>HireFlow Онбординг</div><div class="wa-st">Ответы по регламентам 24/7</div></div>
+          </div>
+          <div class="wa-body" id="ob-chat">
+            <div class="wm wb">Здравствуйте! Я ваш помощник по адаптации. Задайте любой вопрос — регламенты, охрана труда, документы, расписание. Найду ответ за секунды 🙂<div class="wt">09:00</div></div>
+            <div class="wm wu">Как оформить заявку на спецодежду?<div class="wt">09:03</div></div>
+            <div class="wm wb">Заявку оформляет руководитель в разделе «Охрана труда → Заявки на СИЗ». Срок выдачи — до 5 рабочих дней. Срочно — склад №2, внутренний 312.<div class="wt">09:03</div></div>
+            <div class="wm wu">Когда обед и где столовая?<div class="wt">09:05</div></div>
+            <div class="wm wb">Обед с 12:00 до 13:00. Столовая — корпус Б, 1 этаж. Обед субсидируется на 50%, предъявите бейдж на кассе.<div class="wt">09:05</div></div>
+          </div>
+          <div class="wa-input">
+            <input class="wa-field" id="ob-inp" placeholder="Вопрос нового сотрудника..." onkeydown="if(event.key==='Enter')sendOB()">
+            <button class="wa-send" onclick="sendOB()">↑</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ct">Как работает</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;gap:10px;padding:10px;background:var(--g50);border-radius:8px">
+            <div class="step-b done" style="background:var(--purple)">1</div>
+            <div style="font-size:13px;color:var(--g800)">HR загружает регламенты, инструкции, FAQ в базу знаний</div>
+          </div>
+          <div style="display:flex;gap:10px;padding:10px;background:var(--g50);border-radius:8px">
+            <div class="step-b done" style="background:var(--purple)">2</div>
+            <div style="font-size:13px;color:var(--g800)">В первый день сотрудник получает ссылку на бота в WhatsApp</div>
+          </div>
+          <div style="display:flex;gap:10px;padding:10px;background:var(--g50);border-radius:8px">
+            <div class="step-b done" style="background:var(--purple)">3</div>
+            <div style="font-size:13px;color:var(--g800)">Бот отвечает 24/7 — охрана труда, документы, расписание, контакты отделов</div>
+          </div>
+          <div style="display:flex;gap:10px;padding:10px;background:var(--g50);border-radius:8px">
+            <div class="step-b done" style="background:var(--purple)">4</div>
+            <div style="font-size:13px;color:var(--g800)">Если бот не знает — создаёт тикет HR. HR видит популярные вопросы и пополняет базу</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div class="ct" style="margin-bottom:0">База знаний</div>
+          <label style="cursor:pointer">
+            <input type="file" accept=".pdf,.docx" style="display:none" onchange="uploadDoc(this)">
+            <div class="btn btn-p btn-sm" style="pointer-events:none">+ Загрузить документ</div>
+          </label>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px" id="docs-list">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--g50);border-radius:8px;border:1px solid var(--g100)">
+            <div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px">📋</span><div><div style="font-size:13px;font-weight:600">Правила внутреннего трудового распорядка</div><div style="font-size:11px;color:var(--g400)">23 стр · Загружен 2 мая · 47 обращений</div></div></div>
+            <span class="badge b-green">Активен</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--g50);border-radius:8px;border:1px solid var(--g100)">
+            <div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px">🦺</span><div><div style="font-size:13px;font-weight:600">Инструкция по охране труда №ОТ-12</div><div style="font-size:11px;color:var(--g400)">8 стр · Загружен 2 мая · 31 обращение</div></div></div>
+            <span class="badge b-green">Активен</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--g50);border-radius:8px;border:1px solid var(--g100)">
+            <div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px">📞</span><div><div style="font-size:13px;font-weight:600">Телефонный справочник подразделений</div><div style="font-size:11px;color:var(--g400)">4 стр · Загружен 3 мая · 62 обращения</div></div></div>
+            <span class="badge b-green">Активен</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--amber-l);border-radius:8px;border:1px solid #FFD580">
+            <div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px">📄</span><div><div style="font-size:13px;font-weight:600">Положение об оплате труда</div><div style="font-size:11px;color:var(--g400)">Обрабатывается...</div></div></div>
+            <span class="badge b-amber">⏳ Загрузка</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ct">Популярные вопросы этой недели</div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--g50)">
+            <div style="font-size:13px;color:var(--g800)">Как оформить больничный?</div>
+            <span style="font-size:12px;font-weight:700;color:var(--purple);font-family:var(--mono)">18×</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--g50)">
+            <div style="font-size:13px;color:var(--g800)">Когда выплата зарплаты?</div>
+            <span style="font-size:12px;font-weight:700;color:var(--purple);font-family:var(--mono)">14×</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--g50)">
+            <div style="font-size:13px;color:var(--g800)">Где получить пропуск?</div>
+            <span style="font-size:12px;font-weight:700;color:var(--purple);font-family:var(--mono)">11×</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--g50)">
+            <div style="font-size:13px;color:var(--g800)">Как заявить на отпуск?</div>
+            <span style="font-size:12px;font-weight:700;color:var(--purple);font-family:var(--mono)">9×</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0">
+            <div style="font-size:13px;color:var(--red)">❓ Бот не нашёл ответ: «Как подать на перерасчёт ПМСП?»</div>
+            <button class="btn btn-g btn-sm" onclick="notify('Открыт редактор базы знаний')">Добавить →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Онбординг бот
+const obAnswers = {
+  'отпуск': 'Заявление на отпуск подаётся через 1С:Кадры за 14 дней до начала. Форму возьмите у своего HR или в разделе «Документы» на корпоративном портале.',
+  'зарплат': 'Зарплата выплачивается 2 раза в месяц: аванс 15-го числа, основная выплата — последний рабочий день месяца.',
+  'больнич': 'Больничный лист сдаётся в HR в течение 3 рабочих дней после закрытия. Электронный больничный — просто сообщите HR номер ЭЛН.',
+  'пропуск': 'Постоянный пропуск выдаётся в бюро пропусков (КПП №1) в течение 3 дней после оформления. Временный — у дежурного охранника.',
+  'столов': 'Столовая в корпусе Б, 1 этаж. Обед с 12:00 до 13:00. Для производственников субсидия 50% — предъявите бейдж.',
+  'спецодеж': 'Заявку на спецодежду подаёт ваш руководитель. Срок выдачи до 5 дней. Срочно — склад №2, внутренний тел. 312.',
+  'default': 'Хороший вопрос! По этой теме нет точного ответа в базе — создам тикет для HR, они ответят до конца рабочего дня. Ещё что-то могу помочь найти?'
+};
+
+function sendOB() {
+  const inp = document.getElementById('ob-inp');
+  const txt = inp.value.trim(); if (!txt) return;
+  const chat = document.getElementById('ob-chat');
+  const t = new Date().toLocaleTimeString('ru', {hour:'2-digit', minute:'2-digit'});
+  chat.innerHTML += `<div class="wm wu">${txt}<div class="wt">${t}</div></div>`;
+  inp.value = ''; chat.scrollTop = chat.scrollHeight;
+  const low = txt.toLowerCase();
+  let ans = obAnswers.default;
+  for (const [key, val] of Object.entries(obAnswers)) {
+    if (key !== 'default' && low.includes(key)) { ans = val; break; }
+  }
+  setTimeout(() => {
+    chat.innerHTML += `<div class="wm wb">${ans}<div class="wt">${t}</div></div>`;
+    chat.scrollTop = chat.scrollHeight;
+  }, 800);
+}
+
+function uploadDoc(input) {
+  if (!input.files[0]) return;
+  notify(`📄 ${input.files[0].name} загружается в базу знаний...`);
+  setTimeout(() => notify('✅ Документ обработан и добавлен в базу'), 2000);
+}
+
+// Бриф функции
+function downloadBrief() {
+  notify('📄 Бриф скачан как PDF — можно отправить руководителю');
+}
+function addManagerQ() {
+  const el = document.getElementById('mgr-qs');
+  if (!el) return;
+  const n = el.querySelectorAll('.q-item').length + 1;
+  const div = document.createElement('div');
+  div.className = 'q-item';
+  div.style.background = 'white';
+  div.innerHTML = `<div class="q-num" style="color:var(--amber)">${String(n).padStart(2,'0')}</div><input class="fi" style="flex:1;font-size:13px" placeholder="Введите критичный вопрос..."><button class="q-btn" onclick="this.closest('.q-item').remove()">✕</button>`;
+  el.appendChild(div);
+  div.querySelector('input').focus();
+}
+function uploadBrief(input) {
+  if (!input.files[0]) return;
+  document.getElementById('upload-lbl').textContent = '✓ ' + input.files[0].name;
+  document.getElementById('upload-ok').style.display = '';
+  setTimeout(() => { notify('✅ Бриф прочитан — Claude извлёк данные'); wizNext(2); }, 1800);
+}
+</script>
+
 </body>
 </html>
