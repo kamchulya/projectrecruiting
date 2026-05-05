@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HireFlow — Демо</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --brand:#0A84FF;--brand-d:#0060CC;--brand-l:#E8F3FF;
+  --green:#30D158;--green-l:#EDFAF1;--green-d:#1A8C36;
+  --amber:#FF9F0A;--amber-l:#FFF4E0;
+  --red:#FF3B30;--red-l:#FFF0EF;
+  --purple:#5E5CE6;--purple-l:#EFEFFF;
+  --orange:#FF6B00;--orange-l:#FFF0E6;
+  --g50:#F5F7FA;--g100:#ECEEF2;--g200:#D8DCE6;
+  --g400:#9AA0B4;--g600:#5A6282;--g800:#1E2340;--g900:#0D1026;
+  --font:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;
+  --radius:10px;--shadow:0 1px 3px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.04);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--g50);color:var(--g900);min-height:100vh;font-size:14px}
+.nav{background:white;border-bottom:1px solid var(--g100);height:52px;display:flex;align-items:center;padding:0 24px;position:sticky;top:0;z-index:100;box-shadow:0 1px 0 var(--g100)}
+.logo{font-size:16px;font-weight:700;color:var(--brand);margin-right:32px;letter-spacing:-.5px;display:flex;align-items:center;gap:7px}
+.logo-dot{width:8px;height:8px;background:var(--brand);border-radius:50%}
+.nav-tab{height:52px;padding:0 16px;font-size:13px;font-weight:500;color:var(--g600);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;display:flex;align-items:center;gap:6px}
+.nav-tab:hover{color:var(--brand)}
+.nav-tab.active{color:var(--brand);border-bottom-color:var(--brand)}
+.nb{background:var(--brand);color:white;font-size:10px;font-weight:700;padding:1px 5px;border-radius:20px;font-family:var(--mono)}
+.nb.green{background:var(--green)}
+.nb.orange{background:var(--orange)}
+.screen{display:none;padding:24px 28px;max-width:1100px;margin:0 auto}
+.screen.active{display:block}
+.ph{margin-bottom:20px;display:flex;align-items:flex-start;justify-content:space-between}
+.pt{font-size:20px;font-weight:700;color:var(--g900);letter-spacing:-.4px}
+.ps{font-size:13px;color:var(--g400);margin-top:2px}
+.card{background:white;border:1px solid var(--g100);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
+.card+.card{margin-top:14px}
+.ct{font-size:11px;font-weight:600;color:var(--g400);text-transform:uppercase;letter-spacing:.07em;margin-bottom:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.metric{background:white;border:1px solid var(--g100);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.ml{font-size:11px;color:var(--g400);font-weight:500;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.mv{font-size:26px;font-weight:700;color:var(--g900);letter-spacing:-.8px;line-height:1}
+.md{font-size:11px;margin-top:5px;font-weight:500}
+.up{color:var(--green)}.dn{color:var(--red)}.neu{color:var(--g400)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:20px}
+.b-blue{background:var(--brand-l);color:var(--brand)}
+.b-green{background:var(--green-l);color:var(--green-d)}
+.b-amber{background:var(--amber-l);color:#B56F00}
+.b-red{background:var(--red-l);color:var(--red)}
+.b-gray{background:var(--g100);color:var(--g600)}
+.b-purple{background:var(--purple-l);color:var(--purple)}
+.b-orange{background:var(--orange-l);color:var(--orange)}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;font-family:var(--font);cursor:pointer;border:none;transition:all .15s;white-space:nowrap}
+.btn-p{background:var(--brand);color:white}.btn-p:hover{background:var(--brand-d)}
+.btn-s{background:var(--green);color:white}.btn-s:hover{background:var(--green-d)}
+.btn-g{background:white;color:var(--g800);border:1px solid var(--g200)}.btn-g:hover{background:var(--g50)}
+.btn-d{background:var(--red-l);color:var(--red);border:1px solid #FFCFCC}.btn-d:hover{background:#FFE5E3}
+.btn-o{background:var(--orange-l);color:var(--orange);border:1px solid #FFD4B0}.btn-o:hover{background:#FFE4CC}
+.btn-sm{padding:5px 10px;font-size:12px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;padding:8px 10px;color:var(--g400);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--g100)}
+.tbl td{padding:11px 10px;border-bottom:1px solid var(--g50);color:var(--g800);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--g50)}
+.pipeline{display:grid;grid-template-columns:repeat(5,1fr);margin-bottom:16px}
+.pipe-step{text-align:center;padding:12px 8px;background:white;border:1px solid var(--g100);border-right:none;position:relative}
+.pipe-step:first-child{border-radius:10px 0 0 10px}
+.pipe-step:last-child{border-radius:0 10px 10px 0;border-right:1px solid var(--g100)}
+.pipe-n{font-size:22px;font-weight:700;color:var(--g900);letter-spacing:-.5px}
+.pipe-l{font-size:11px;color:var(--g400);margin-top:2px}
+.pipe-p{font-size:10px;color:var(--brand);font-weight:700;font-family:var(--mono);margin-top:1px}
+.pipe-step::after{content:'›';position:absolute;right:-9px;top:50%;transform:translateY(-50%);color:var(--g400);font-size:16px;z-index:1}
+.pipe-step:last-child::after{display:none}
+.avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+.score-circle{position:relative;width:44px;height:44px}
+.score-circle svg{transform:rotate(-90deg)}
+.score-circle-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-family:var(--mono)}
+.wa-wrap{background:#E5DDD5;border-radius:10px;overflow:hidden}
+.wa-header{background:#075E54;color:white;padding:10px 14px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px}
+.wa-av{width:34px;height:34px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:white;flex-shrink:0}
+.wa-st{font-size:11px;font-weight:400;opacity:.8}
+.wa-body{padding:12px;min-height:220px;max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:7px}
+.wm{max-width:78%;padding:7px 11px;border-radius:7px;font-size:13px;line-height:1.5}
+.wb{background:white;align-self:flex-start;border-radius:2px 7px 7px 7px;color:var(--g900)}
+.wu{background:#DCF8C6;align-self:flex-end;border-radius:7px 2px 7px 7px;color:var(--g900)}
+.wt{font-size:10px;color:var(--g400);text-align:right;margin-top:3px;font-family:var(--mono)}
+.wa-input{background:white;padding:8px 12px;display:flex;gap:8px;border-top:1px solid var(--g200)}
+.wa-field{flex:1;border:1px solid var(--g200);border-radius:20px;padding:7px 14px;font-size:13px;font-family:var(--font);outline:none}
+.wa-field:focus{border-color:var(--brand)}
+.wa-send{background:var(--green);color:white;border:none;border-radius:50%;width:36px;height:36px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.fi{width:100%;padding:8px 11px;border:1px solid var(--g200);border-radius:8px;font-size:13px;font-family:var(--font);color:var(--g900);background:white;outline:none;transition:border-color .15s}
+.fi:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(10,132,255,.1)}
+.fta{resize:vertical;min-height:70px}
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:12px;font-weight:600;color:var(--g600);margin-bottom:5px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ai-box{background:linear-gradient(135deg,#F0EEFF 0%,#E8F3FF 100%);border:1px solid #C8C4F8;border-radius:10px;padding:12px 16px;margin:10px 0}
+.ai-hd{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--purple);margin-bottom:8px}
+.ai-dot{width:6px;height:6px;border-radius:50%;background:var(--purple);animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.ai-txt{font-size:13px;color:var(--g800);line-height:1.65}
+.pbar{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:12px}
+.pbar-l{width:80px;color:var(--g600);flex-shrink:0}
+.pbar-t{flex:1;height:6px;background:var(--g100);border-radius:3px;overflow:hidden}
+.pbar-f{height:100%;border-radius:3px}
+.pbar-v{width:36px;text-align:right;font-weight:600;color:var(--g800);font-family:var(--mono);font-size:12px}
+.step-b{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--brand);color:white;font-size:11px;font-weight:700;flex-shrink:0}
+.step-b.done{background:var(--green)}
+.step-b.wait{background:var(--amber)}
+.notif{position:fixed;bottom:20px;right:20px;background:var(--g900);color:white;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:500;z-index:999;transform:translateY(70px);opacity:0;transition:all .3s;max-width:320px;display:flex;align-items:center;gap:8px}
+.notif.show{transform:translateY(0);opacity:1}
+.tl{position:relative;padding-left:24px}
+.tl::before{content:'';position:absolute;left:7px;top:4px;bottom:4px;width:1px;background:var(--g200)}
+.tl-item{position:relative;margin-bottom:14px}
+.tl-dot{position:absolute;left:-20px;top:3px;width:8px;height:8px;border-radius:50%;background:var(--brand);border:2px solid white;box-shadow:0 0 0 1px var(--brand)}
+.tl-dot.gray{background:var(--g400);box-shadow:0 0 0 1px var(--g400)}
+.tl-dot.orange{background:var(--orange);box-shadow:0 0 0 1px var(--orange)}
+.tl-time{font-size:11px;color:var(--g400);font-family:var(--mono)}
+.tl-text{font-size:13px;color:var(--g800);margin-top:1px}
+.q-item{background:var(--g50);border:1px solid var(--g100);border-radius:8px;padding:10px 13px;margin-bottom:7px;display:flex;align-items:flex-start;gap:10px}
+.q-num{font-size:11px;font-weight:700;color:var(--brand);font-family:var(--mono);flex-shrink:0;margin-top:1px}
+.q-txt{font-size:13px;color:var(--g800);flex:1;line-height:1.5}
+.q-btn{font-size:12px;color:var(--g400);cursor:pointer;border:none;background:none;padding:2px 6px;border-radius:4px;transition:all .15s}
+.q-btn:hover{background:var(--g200);color:var(--g800)}
+.q-ea{width:100%;border:1px solid var(--brand);border-radius:6px;padding:6px 10px;font-size:13px;font-family:var(--font);outline:none;resize:none;margin-top:6px;line-height:1.5;box-shadow:0 0 0 3px rgba(10,132,255,.1)}
+.vac-card{background:white;border:1px solid var(--g100);border-radius:var(--radius);padding:16px 18px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow);transition:border-color .15s}
+.vac-card:hover{border-color:var(--brand)}
+.it{display:flex;gap:0;border-bottom:1px solid var(--g100);margin-bottom:16px}
+.it-tab{padding:8px 16px;font-size:13px;font-weight:500;color:var(--g600);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s}
+.it-tab:hover{color:var(--brand)}
+.it-tab.active{color:var(--brand);border-bottom-color:var(--brand)}
+.it-pane{display:none}
+.it-pane.active{display:block}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:white;border-radius:14px;padding:24px;width:560px;max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;border-top:1px solid var(--g100);padding-top:16px}
+.hh-b{background:#FF0000;color:white;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;font-family:var(--mono)}
+.tg-b{background:#2AABEE;color:white;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;font-family:var(--mono)}
+.wa-b{background:#25D366;color:white;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;font-family:var(--mono)}
+.tag{background:var(--g100);color:var(--g600);font-size:12px;padding:3px 9px;border-radius:20px;display:inline-block;margin:2px}
+.dl{font-size:11px;font-weight:600;color:var(--g400);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.dv{font-size:14px;color:var(--g800);line-height:1.6}
+.ds{margin-bottom:14px}
+/* APPROVAL BANNER */
+.approval-banner{background:#FFF4E0;border:1px solid #FFD580;border-radius:10px;padding:14px 16px;display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.approval-icon{font-size:20px;flex-shrink:0;margin-top:1px}
+.approval-title{font-size:13px;font-weight:700;color:#7A4800;margin-bottom:3px}
+.approval-text{font-size:12px;color:#A06000;line-height:1.5}
+.approval-actions{display:flex;gap:6px;margin-top:10px}
+/* BRIEF STATUS */
+.brief-card{background:white;border:1px solid var(--g100);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow)}
+.brief-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.brief-title{font-size:14px;font-weight:600;color:var(--g900)}
+.brief-meta{font-size:12px;color:var(--g400);margin-top:2px}
+.brief-steps{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--g600)}
+.brief-step{display:flex;align-items:center;gap:4px}
+.brief-step .dot{width:6px;height:6px;border-radius:50%}
+.brief-arrow{color:var(--g400);margin:0 2px}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="logo"><div class="logo-dot"></div>HireFlow</div>
+  <button class="nav-tab active" onclick="go('dash')">Дашборд</button>
+  <button class="nav-tab" onclick="go('vac')">Вакансии</button>
+  <button class="nav-tab" onclick="go('cands')">Кандидаты <span class="nb">23</span></button>
+  <button class="nav-tab" onclick="go('bot')">WA-бот <span class="nb green">●</span></button>
+  <button class="nav-tab" onclick="go('approvals')">Решения <span class="nb orange">3</span></button>
+  <button class="nav-tab" onclick="go('analytics')">Аналитика</button>
+</nav>
+
+<!-- ══════════ DASHBOARD ══════════ -->
+<div class="screen active" id="dash">
+  <div class="ph">
+    <div><div class="pt">Добро пожаловать, Айгерим 👋</div><div class="ps">Сегодня 5 новых откликов · 3 кандидата ждут вашего решения</div></div>
+    <button class="btn btn-p" onclick="go('vac');setTimeout(()=>showNewVac(),100)">+ Открыть вакансию</button>
+  </div>
+
+  <!-- APPROVAL BANNER на дашборде -->
+  <div class="approval-banner">
+    <div class="approval-icon">⏳</div>
+    <div style="flex:1">
+      <div class="approval-title">3 кандидата ждут вашего решения</div>
+      <div class="approval-text">Claude рекомендует отказ, но отправка заблокирована до вашего подтверждения. Никаких автоматических отказов без вас.</div>
+      <div class="approval-actions">
+        <button class="btn btn-o btn-sm" onclick="go('approvals')">Перейти к решениям →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="g4">
+    <div class="metric"><div class="ml">Активных вакансий</div><div class="mv">4</div><div class="md up">↑ 1 за неделю</div></div>
+    <div class="metric"><div class="ml">Откликов сегодня</div><div class="mv">23</div><div class="md up">↑ 8 vs вчера</div></div>
+    <div class="metric"><div class="ml">В работе у бота</div><div class="mv">11</div><div class="md neu">Обновлено 10 мин назад</div></div>
+    <div class="metric"><div class="ml">Время найма</div><div class="mv">14д</div><div class="md up">↓ 9 дней vs план</div></div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="ct">Активные вакансии</div>
+      <div class="vac-card" onclick="go('cands')">
+        <div><div style="font-size:15px;font-weight:600">Frontend Developer</div><div style="font-size:12px;color:var(--g400);margin-top:3px"><span class="hh-b">hh</span>&nbsp;<span class="tg-b">TG</span>&nbsp; 142 отклика · 28 целевых</div></div>
+        <span class="badge b-green">Активна</span>
+      </div>
+      <div class="vac-card">
+        <div><div style="font-size:15px;font-weight:600">Product Manager</div><div style="font-size:12px;color:var(--g400);margin-top:3px"><span class="hh-b">hh</span>&nbsp; 67 откликов · 12 целевых</div></div>
+        <span class="badge b-green">Активна</span>
+      </div>
+      <div class="vac-card">
+        <div><div style="font-size:15px;font-weight:600">QA Engineer</div><div style="font-size:12px;color:var(--g400);margin-top:3px"><span class="hh-b">hh</span>&nbsp;<span class="tg-b">TG</span>&nbsp; 31 отклик · 8 целевых</div></div>
+        <span class="badge b-amber">Пауза</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct">Последние события</div>
+      <div class="tl">
+        <div class="tl-item"><div class="tl-dot orange"></div><div class="tl-time">11:05</div><div class="tl-text">Берик Тасибеков — скор 25/100. <b>Ждёт вашего решения об отказе</b></div></div>
+        <div class="tl-item"><div class="tl-dot"></div><div class="tl-time">10:42</div><div class="tl-text">Бот завершил интервью с <b>Маратом Жаксыбековым</b> — скор 91/100</div></div>
+        <div class="tl-item"><div class="tl-dot"></div><div class="tl-time">10:18</div><div class="tl-text">Новые отклики на <b>Frontend Developer</b> с hh.ru · Бот написал 5 кандидатам в WA</div></div>
+        <div class="tl-item"><div class="tl-dot gray"></div><div class="tl-time">09:55</div><div class="tl-text">Руководитель Асем Бекова заполнила бриф на <b>iOS Developer</b></div></div>
+        <div class="tl-item"><div class="tl-dot gray"></div><div class="tl-time">09:20</div><div class="tl-text">Профили должности и кандидата сгенерированы — <b>требуют проверки</b></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ VACANCIES ══════════ -->
+<div class="screen" id="vac">
+  <div id="vac-list">
+    <div class="ph">
+      <div><div class="pt">Вакансии</div><div class="ps">4 активных · 1 бриф на согласовании</div></div>
+      <button class="btn btn-p" onclick="showNewVac()">+ Открыть вакансию</button>
+    </div>
+
+    <!-- Brief in progress -->
+    <div style="margin-bottom:20px">
+      <div style="font-size:12px;font-weight:600;color:var(--g400);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">В процессе открытия</div>
+      <div class="brief-card">
+        <div class="brief-head">
+          <div>
+            <div class="brief-title">iOS Developer</div>
+            <div class="brief-meta">Открыта рекрутером 09:10 · Руководитель: Асем Бекова</div>
+          </div>
+          <span class="badge b-green">Бриф получен ✓</span>
+        </div>
+        <div class="brief-steps">
+          <div class="brief-step"><div class="dot" style="background:var(--green)"></div> Бриф отправлен</div>
+          <div class="brief-arrow">→</div>
+          <div class="brief-step"><div class="dot" style="background:var(--green)"></div> Бриф заполнен</div>
+          <div class="brief-arrow">→</div>
+          <div class="brief-step"><div class="dot" style="background:var(--amber)"></div> <b>Профили — проверьте</b></div>
+          <div class="brief-arrow">→</div>
+          <div class="brief-step"><div class="dot" style="background:var(--g200)"></div> Публикация</div>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <button class="btn btn-p btn-sm" onclick="showProfileReview()">Проверить профили →</button>
+          <button class="btn btn-g btn-sm">Посмотреть бриф</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="font-size:12px;font-weight:600;color:var(--g400);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Активные вакансии</div>
+    <div class="vac-card"><div><div style="font-size:15px;font-weight:600">Frontend Developer</div><div style="font-size:12px;color:var(--g400);margin-top:3px"><span class="hh-b">hh</span>&nbsp;<span class="tg-b">TG</span>&nbsp; 142 отклика · 28 целевых · 12 дней</div></div><div style="display:flex;gap:6px;align-items:center"><span class="badge b-green">Активна</span><button class="btn btn-g btn-sm">Редактировать</button></div></div>
+    <div class="vac-card"><div><div style="font-size:15px;font-weight:600">Product Manager</div><div style="font-size:12px;color:var(--g400);margin-top:3px"><span class="hh-b">hh</span>&nbsp; 67 откликов · 12 целевых · 8 дней</div></div><div style="display:flex;gap:6px;align-items:center"><span class="badge b-green">Активна</span><button class="btn btn-g btn-sm">Редактировать</button></div></div>
+    <div class="vac-card"><div><div style="font-size:15px;font-weight:600">QA Engineer</div><div style="font-size:12px;color:var(--g400);margin-top:3px"><span class="hh-b">hh</span>&nbsp;<span class="tg-b">TG</span>&nbsp; 31 отклик · На паузе</div></div><div style="display:flex;gap:6px;align-items:center"><span class="badge b-amber">Пауза</span><button class="btn btn-g btn-sm">Возобновить</button></div></div>
+  </div>
+
+  <!-- WIZARD -->
+  <div id="vac-new" style="display:none">
+    <div class="ph">
+      <div><div class="pt">Новая вакансия</div><div class="ps">Шаг <span id="wiz-lbl">1</span> из 5</div></div>
+      <button class="btn btn-g" onclick="hideNewVac()">← Назад к списку</button>
+    </div>
+
+    <!-- STEP 1: Brief -->
+    <div id="wiz-1">
+      <div class="card">
+        <div class="ct">Шаг 1 — Создать бриф для руководителя</div>
+        <div class="ai-box" style="margin-bottom:14px">
+          <div class="ai-hd"><div class="ai-dot"></div>Как работает бриф</div>
+          <div class="ai-txt">Система создаёт форму-бриф и отправляет ссылку руководителю подразделения. Руководитель заполняет её сам. Когда бриф готов — Claude автоматически генерирует профиль должности и профиль кандидата.</div>
+        </div>
+        <div class="fr">
+          <div class="fg"><label>Название должности</label><input class="fi" value="Senior React Developer"></div>
+          <div class="fg"><label>Подразделение</label><input class="fi" value="Продуктовая команда"></div>
+        </div>
+        <div class="fg"><label>Email руководителя подразделения</label><input class="fi" type="email" value="asem.bekova@company.kz"></div>
+        <div class="fg"><label>Комментарий рекрутера для руководителя (необязательно)</label><textarea class="fi fta">Асем, добрый день! Открываем вакансию Senior React Developer. Пожалуйста, заполните бриф — это займёт 5–7 минут.</textarea></div>
+        <div style="display:flex;justify-content:flex-end">
+          <button class="btn btn-p" onclick="wizNext(1)">Отправить бриф руководителю →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: Brief sent -->
+    <div id="wiz-2" style="display:none">
+      <div class="card">
+        <div style="text-align:center;padding:20px 0">
+          <div style="font-size:40px;margin-bottom:12px">📨</div>
+          <div style="font-size:17px;font-weight:700;color:var(--g900);margin-bottom:6px">Бриф отправлен Асем Бековой</div>
+          <div style="font-size:13px;color:var(--g400);margin-bottom:20px">asem.bekova@company.kz · Обычно отвечают в течение нескольких часов</div>
+          <div style="background:var(--g50);border-radius:10px;padding:14px;text-align:left;max-width:460px;margin:0 auto">
+            <div style="font-size:12px;font-weight:600;color:var(--g400);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Что содержит бриф</div>
+            <div style="font-size:13px;color:var(--g800);display:flex;flex-direction:column;gap:6px">
+              <div>• Почему открылась вакансия</div>
+              <div>• Основные задачи и зона ответственности</div>
+              <div>• Ключевые требования к кандидату</div>
+              <div>• Метрики успеха за первые 3 месяца</div>
+              <div>• Зарплатная вилка и условия работы</div>
+              <div>• Критичные вопросы от руководителя</div>
+            </div>
+          </div>
+          <div style="margin-top:20px;display:flex;gap:8px;justify-content:center">
+            <button class="btn btn-g" onclick="wizNext(2)">Симулировать получение брифа →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3: Profiles generated -->
+    <div id="wiz-3" style="display:none">
+      <div class="ai-box">
+        <div class="ai-hd"><div class="ai-dot"></div>Асем Бекова заполнила бриф · Claude генерирует профили...</div>
+        <div class="ai-txt" id="ai-gen-txt">Анализирую бриф и создаю профили...</div>
+      </div>
+      <div id="profiles-out" style="display:none">
+        <div class="g2" style="margin-top:14px">
+          <div class="card">
+            <div class="ct">Профиль должности</div>
+            <div class="ds"><div class="dl">Задачи</div><div class="dv">Разработка и поддержка React-приложения. Самостоятельная работа с дизайнером без PM. Участие в релизах, code review.</div></div>
+            <div class="ds"><div class="dl">Метрики успеха (3 мес)</div><div class="dv">Принят в 2+ релиза, crash-rate ниже 0.1%, code review coverage ≥ 80%</div></div>
+            <div class="ds"><div class="dl">Почему открылась</div><div class="dv">Рост команды, новый продуктовый трек в Q3</div></div>
+          </div>
+          <div class="card">
+            <div class="ct">Профиль кандидата</div>
+            <div class="ds"><div class="dl">Hard skills</div><div><span class="tag">React</span><span class="tag">TypeScript</span><span class="tag">REST API</span><span class="tag">Git</span><span class="tag">Webpack</span></div></div>
+            <div class="ds"><div class="dl">Опыт</div><div class="dv">5+ лет коммерческой разработки, минимум 1 запущенный продукт</div></div>
+            <div class="ds"><div class="dl">Soft skills</div><div class="dv">Самостоятельность, работа без PM, честная мотивация</div></div>
+            <div class="ds"><div class="dl">Стоп-факторы</div><div class="dv">Только аутсорс без продуктового опыта, отсутствие TypeScript</div></div>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="ct">Требует вашей проверки перед публикацией</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-s" onclick="wizNext(3)">✓ Профили верные — к публикации</button>
+            <button class="btn btn-g" onclick="notify('Откройте профиль для редактирования')">Редактировать</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4: Publish -->
+    <div id="wiz-4" style="display:none">
+      <div class="card">
+        <div class="ct">Шаг 4 — Публикация вакансии</div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;border:1px solid var(--g100);border-radius:8px">
+            <div style="display:flex;align-items:center;gap:10px"><span class="hh-b" style="font-size:12px;padding:4px 8px">hh.ru</span><div><div style="font-weight:600;font-size:13px">HeadHunter Казахстан</div><div style="font-size:12px;color:var(--g400)">API подключён · Публикация мгновенная</div></div></div>
+            <button class="btn btn-p btn-sm" onclick="pubHH()">Опубликовать</button>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;border:1px solid var(--g100);border-radius:8px">
+            <div style="display:flex;align-items:center;gap:10px"><span class="tg-b" style="font-size:12px;padding:4px 8px">Telegram</span><div><div style="font-weight:600;font-size:13px">@company_jobs</div><div style="font-size:12px;color:var(--g400)">Бот-администратор подключён</div></div></div>
+            <button class="btn btn-g btn-sm" id="btn-tg" onclick="pubTG()">Опубликовать</button>
+          </div>
+        </div>
+        <div id="pub-ok" style="display:none" class="ai-box">
+          <div class="ai-hd">✅ Вакансия опубликована</div>
+          <div class="ai-txt">hh.ru ID #8847291 · Telegram пост в @company_jobs · Отклики начнут поступать автоматически</div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px">
+          <button class="btn btn-p" onclick="wizNext(4)">Настроить бота →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 5: Bot questions -->
+    <div id="wiz-5" style="display:none">
+      <div class="card">
+        <div class="ct">Шаг 5 — Вопросы для WA-бота</div>
+        <div class="ai-box" style="margin-bottom:12px">
+          <div class="ai-hd"><div class="ai-dot"></div>Claude сгенерировал вопросы на основе профиля кандидата</div>
+          <div class="ai-txt">7 вопросов под Senior React Developer. Редактируйте прямо здесь — нажмите карандаш.</div>
+        </div>
+        <div id="q-wiz"></div>
+        <div style="display:flex;justify-content:space-between;margin-top:8px">
+          <button class="btn btn-g btn-sm" onclick="addQ('q-wiz')">+ Добавить вопрос</button>
+          <button class="btn btn-s" onclick="finishWiz()">✓ Запустить вакансию</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE REVIEW MODAL trigger -->
+  <div id="profile-review" style="display:none">
+    <div class="ph"><div><div class="pt">Проверка профилей — iOS Developer</div><div class="ps">Бриф от Асем Бековой получен · Проверьте и утвердите</div></div><button class="btn btn-g" onclick="hideProfileReview()">← Назад</button></div>
+    <div class="ai-box"><div class="ai-hd"><div class="ai-dot"></div>Claude сгенерировал на основе брифа Асем Бековой</div><div class="ai-txt">Проверьте профили и утвердите — после этого вакансия будет готова к публикации.</div></div>
+    <div class="g2" style="margin-top:14px">
+      <div class="card"><div class="ct">Профиль должности</div><div class="ds"><div class="dl">Задачи</div><div class="dv">Разработка iOS-приложения, работа с дизайнером, участие в релизах в App Store.</div></div><div class="ds"><div class="dl">Метрики</div><div class="dv">Crash-rate < 0.1%, App Store rating > 4.5, 2+ релиза за квартал</div></div></div>
+      <div class="card"><div class="ct">Профиль кандидата</div><div class="ds"><div class="dl">Hard skills</div><div><span class="tag">Swift</span><span class="tag">UIKit</span><span class="tag">Xcode</span><span class="tag">REST API</span><span class="tag">Git</span></div></div><div class="ds"><div class="dl">Опыт</div><div class="dv">3+ лет iOS-разработки, минимум 1 релиз в App Store</div></div></div>
+    </div>
+    <div style="display:flex;gap:8px"><button class="btn btn-s" onclick="notify('✅ Профили утверждены — переходим к публикации');hideProfileReview()">✓ Утвердить и перейти к публикации</button><button class="btn btn-g" onclick="notify('Откройте для редактирования')">Редактировать</button></div>
+  </div>
+</div>
+
+<!-- ══════════ CANDIDATES ══════════ -->
+<div class="screen" id="cands">
+  <div class="ph">
+    <div><div class="pt">Кандидаты — Frontend Developer</div><div class="ps">142 отклика · 28 целевых · 11 прошли бота</div></div>
+    <div style="display:flex;gap:8px">
+      <select class="btn btn-g" style="padding:7px 12px;font-size:13px"><option>Все статусы</option><option>Завершён</option><option>В боте</option><option>Ждёт решения</option></select>
+      <button class="btn btn-g">Скор ↓</button>
+    </div>
+  </div>
+  <div class="pipeline">
+    <div class="pipe-step"><div class="pipe-n">142</div><div class="pipe-l">Откликов</div><div class="pipe-p">100%</div></div>
+    <div class="pipe-step"><div class="pipe-n">28</div><div class="pipe-l">Целевые</div><div class="pipe-p">19.7%</div></div>
+    <div class="pipe-step"><div class="pipe-n">11</div><div class="pipe-l">Прошли бота</div><div class="pipe-p">39.3%</div></div>
+    <div class="pipe-step"><div class="pipe-n">4</div><div class="pipe-l">Интервью</div><div class="pipe-p">36.4%</div></div>
+    <div class="pipe-step"><div class="pipe-n">1</div><div class="pipe-l">Оффер</div><div class="pipe-p">25%</div></div>
+  </div>
+  <div class="card">
+    <table class="tbl">
+      <thead><tr><th>Кандидат</th><th>AI-скор</th><th>Статус</th><th>Источник</th><th>Дата</th><th></th></tr></thead>
+      <tbody>
+        <tr>
+          <td><div style="display:flex;align-items:center;gap:10px"><div class="avatar" style="background:#E8F3FF;color:var(--brand)">МЖ</div><div><div style="font-size:14px;font-weight:600">Марат Жаксыбеков</div><div style="font-size:12px;color:var(--g400)">5 лет · React, TypeScript</div></div></div></td>
+          <td><div class="score-circle"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="#F0F0F0" stroke-width="4"/><circle cx="22" cy="22" r="18" fill="none" stroke="#30D158" stroke-width="4" stroke-dasharray="103" stroke-dashoffset="9" stroke-linecap="round"/></svg><div class="score-circle-text" style="color:var(--green-d)">91</div></div></td>
+          <td><span class="badge b-purple">Завершён ✓</span></td>
+          <td><span class="hh-b">hh</span></td>
+          <td style="color:var(--g400)">10:42</td>
+          <td><button class="btn btn-p btn-sm" onclick="showCandDetail()">Детали</button></td>
+        </tr>
+        <tr>
+          <td><div style="display:flex;align-items:center;gap:10px"><div class="avatar" style="background:#EDFAF1;color:var(--green-d)">АС</div><div><div style="font-size:14px;font-weight:600">Алия Сейткали</div><div style="font-size:12px;color:var(--g400)">3 года · React, Vue.js</div></div></div></td>
+          <td><div class="score-circle"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="#F0F0F0" stroke-width="4"/><circle cx="22" cy="22" r="18" fill="none" stroke="#30D158" stroke-width="4" stroke-dasharray="103" stroke-dashoffset="18" stroke-linecap="round"/></svg><div class="score-circle-text" style="color:var(--green-d)">83</div></div></td>
+          <td><span class="badge b-blue">В боте...</span></td>
+          <td><span class="tg-b">TG</span></td>
+          <td style="color:var(--g400)">11:10</td>
+          <td><button class="btn btn-g btn-sm">Ожидание</button></td>
+        </tr>
+        <tr style="background:#FFFBF0">
+          <td><div style="display:flex;align-items:center;gap:10px"><div class="avatar" style="background:#FFF0EF;color:var(--red)">БТ</div><div><div style="font-size:14px;font-weight:600">Берик Тасибеков</div><div style="font-size:12px;color:var(--g400)">1 год · HTML/CSS</div></div></div></td>
+          <td><div class="score-circle"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="#F0F0F0" stroke-width="4"/><circle cx="22" cy="22" r="18" fill="none" stroke="#FF3B30" stroke-width="4" stroke-dasharray="103" stroke-dashoffset="77" stroke-linecap="round"/></svg><div class="score-circle-text" style="color:var(--red)">25</div></div></td>
+          <td><span class="badge b-orange">⏳ Ваше решение</span></td>
+          <td><span class="hh-b">hh</span></td>
+          <td style="color:var(--g400)">11:05</td>
+          <td><button class="btn btn-o btn-sm" onclick="go('approvals')">Решить →</button></td>
+        </tr>
+        <tr>
+          <td><div style="display:flex;align-items:center;gap:10px"><div class="avatar" style="background:#FFF4E0;color:#B56F00">ДН</div><div><div style="font-size:14px;font-weight:600">Дамир Нурланов</div><div style="font-size:12px;color:var(--g400)">7 лет · React, Redux</div></div></div></td>
+          <td><div class="score-circle"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="#F0F0F0" stroke-width="4"/><circle cx="22" cy="22" r="18" fill="none" stroke="#FF9F0A" stroke-width="4" stroke-dasharray="103" stroke-dashoffset="36" stroke-linecap="round"/></svg><div class="score-circle-text" style="color:#B56F00">65</div></div></td>
+          <td><span class="badge b-amber">Уточнить</span></td>
+          <td><span class="hh-b">hh</span></td>
+          <td style="color:var(--g400)">09:30</td>
+          <td><button class="btn btn-g btn-sm">Детали</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════ WA BOT ══════════ -->
+<div class="screen" id="bot">
+  <div class="ph">
+    <div><div class="pt">WA-бот — пре-интервью</div><div class="ps">Бот пишет кандидату после отклика на hh.ru · Диалог автоматический</div></div>
+    <div style="display:flex;align-items:center;gap:8px"><span class="badge b-green">● Бот активен</span><button class="btn btn-g btn-sm">Настройки</button></div>
+  </div>
+  <div class="g2">
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="ct">Активный диалог — Марат Жаксыбеков</div>
+        <div class="wa-wrap">
+          <div class="wa-header"><div class="wa-av">HF</div><div><div>HireFlow · Frontend Dev</div><div class="wa-st">Онлайн</div></div></div>
+          <div class="wa-body" id="wc">
+            <div class="wm wb">Здравствуйте, Марат! Вы откликнулись на вакансию <b>Senior React Developer</b> в нашей компании. Я AI-ассистент HireFlow — задам несколько коротких вопросов, это займёт 5–7 минут. Готовы начать?<div class="wt">10:21</div></div>
+            <div class="wm wu">Да, готов<div class="wt">10:22</div></div>
+            <div class="wm wb">Отлично! Расскажите об опыте с React и TypeScript. Сколько лет в коммерческих проектах?<div class="wt">10:22</div></div>
+            <div class="wm wu">5 лет. Последние 3 года в продуктовой компании, до этого аутсорс. TypeScript использую ежедневно уже 4 года<div class="wt">10:24</div></div>
+            <div class="wm wb">Расскажите об одном из ваших продуктов — что разрабатывали, ваша роль, сколько пользователей?<div class="wt">10:24</div></div>
+            <div class="wm wu">Маркетплейс B2B для стройматериалов. Был lead на фронте, команда 4 человека, ~50к активных пользователей<div class="wt">10:27</div></div>
+          </div>
+          <div class="wa-input">
+            <input class="wa-field" id="wi" placeholder="Ответ кандидата..." onkeydown="if(event.key==='Enter')sendWA()">
+            <button class="wa-send" onclick="sendWA()">↑</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct">Как бот связывается с кандидатом</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;gap:10px;padding:10px;background:var(--g50);border-radius:8px;align-items:flex-start">
+            <div class="step-b done">1</div>
+            <div style="font-size:13px;color:var(--g800)">Кандидат откликается на hh.ru</div>
+          </div>
+          <div style="display:flex;gap:10px;padding:10px;background:var(--g50);border-radius:8px;align-items:flex-start">
+            <div class="step-b done">2</div>
+            <div style="font-size:13px;color:var(--g800)">Система через API hh.ru отправляет ответ прямо в чат отклика: <span style="font-style:italic;color:var(--g600)">"Здравствуйте! Ваш отклик получен. В течение дня наш HR-ассистент напишет вам в WhatsApp."</span></div>
+          </div>
+          <div style="display:flex;gap:10px;padding:10px;background:var(--g50);border-radius:8px;align-items:flex-start">
+            <div class="step-b done">3</div>
+            <div style="font-size:13px;color:var(--g800)">HireFlow забирает номер телефона из отклика (hh.ru требует телефон при регистрации) и отправляет шаблонное WA-сообщение через WhatsApp Business API</div>
+          </div>
+          <div style="display:flex;gap:10px;padding:10px;background:var(--g50);border-radius:8px;align-items:flex-start">
+            <div class="step-b">4</div>
+            <div style="font-size:13px;color:var(--g800)">Бот проводит интервью → Claude анализирует ответы → скор попадает к рекрутеру</div>
+          </div>
+          <div style="display:flex;gap:10px;padding:10px;background:#FFF8E1;border-radius:8px;align-items:flex-start;border:1px solid #FFE082">
+            <div class="step-b wait">!</div>
+            <div style="font-size:13px;color:#7A4800"><b>Отказ — только с вашего одобрения.</b> Если скор низкий — карточка попадает в раздел «Решения». Сообщение кандидату уйдёт только после вашего подтверждения.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="ct">AI-оценка — Марат Жаксыбеков</div>
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:14px">
+          <div class="score-circle" style="width:64px;height:64px"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="#F0F0F0" stroke-width="5"/><circle cx="32" cy="32" r="27" fill="none" stroke="#30D158" stroke-width="5" stroke-dasharray="170" stroke-dashoffset="15" stroke-linecap="round"/></svg><div class="score-circle-text" style="font-size:18px;color:var(--green-d)">91</div></div>
+          <div><div style="font-size:16px;font-weight:700">Рекомендую звать</div><div style="font-size:13px;color:var(--g400);margin-top:2px">Сильный кандидат, опыт релевантен</div></div>
+        </div>
+        <div style="margin-bottom:10px"><div class="dl">Сильные стороны</div>
+          <div style="margin-top:6px;display:flex;flex-direction:column;gap:4px">
+            <div style="font-size:13px;color:var(--green-d);display:flex;gap:6px"><span>✓</span>5 лет коммерческого React + TypeScript</div>
+            <div style="font-size:13px;color:var(--green-d);display:flex;gap:6px"><span>✓</span>Вёл команду, понимает работу без PM</div>
+            <div style="font-size:13px;color:var(--green-d);display:flex;gap:6px"><span>✓</span>Конкретные метрики в ответах</div>
+          </div>
+        </div>
+        <div style="margin-bottom:12px"><div class="dl">Зоны риска</div>
+          <div style="margin-top:6px;display:flex;flex-direction:column;gap:4px">
+            <div style="font-size:13px;color:var(--amber);display:flex;gap:6px"><span>△</span>Не упомянул тестирование</div>
+            <div style="font-size:13px;color:var(--amber);display:flex;gap:6px"><span>△</span>Зарплатные ожидания выше вилки на 15%</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-p" style="flex:1" onclick="notify('✅ Марат приглашён на интервью')">Пригласить на интервью</button>
+          <button class="btn btn-d" onclick="notify('Карточка перемещена в Решения')">Отказ →</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct">Вопросы бота <button class="btn btn-g btn-sm" style="float:right" onclick="addQ('q-main')">+ Добавить</button></div>
+        <div id="q-main"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ APPROVALS ══════════ -->
+<div class="screen" id="approvals">
+  <div class="ph">
+    <div><div class="pt">Решения рекрутера</div><div class="ps">Отказы отправляются только после вашего одобрения — никогда автоматически</div></div>
+  </div>
+
+  <div class="approval-banner">
+    <div class="approval-icon">🔒</div>
+    <div>
+      <div class="approval-title">Защита репутации работодателя</div>
+      <div class="approval-text">Даже если Claude рекомендует отказ — финальное слово всегда за рекрутером. Вы можете отклонить рекомендацию, запросить уточнение или самостоятельно написать кандидату.</div>
+    </div>
+  </div>
+
+  <!-- Candidate 1: clear reject -->
+  <div class="card" style="margin-bottom:12px;border-left:3px solid var(--red)">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="avatar" style="background:#FFF0EF;color:var(--red)">БТ</div>
+        <div>
+          <div style="font-size:14px;font-weight:600">Берик Тасибеков</div>
+          <div style="font-size:12px;color:var(--g400)">Frontend Developer · hh.ru · сегодня 11:05</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="score-circle"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="#F0F0F0" stroke-width="4"/><circle cx="22" cy="22" r="18" fill="none" stroke="#FF3B30" stroke-width="4" stroke-dasharray="103" stroke-dashoffset="77" stroke-linecap="round"/></svg><div class="score-circle-text" style="color:var(--red)">25</div></div>
+        <span class="badge b-red">Не подходит</span>
+      </div>
+    </div>
+    <div class="ai-box" style="margin-bottom:12px">
+      <div class="ai-hd">Claude рекомендует отказ</div>
+      <div class="ai-txt">1 год опыта без коммерческих React-проектов. На вопрос о TypeScript ответил «слышал, но не использовал». Зарплатные ожидания не назвал. Не соответствует минимальным требованиям профиля.</div>
+    </div>
+    <div class="fg"><label>Текст отказа кандидату (редактируйте перед отправкой)</label><textarea class="fi fta">Здравствуйте, Берик! Спасибо за отклик на вакансию Senior React Developer. К сожалению, на данный момент ваш профиль не соответствует нашим требованиям по уровню опыта. Желаем успехов в поиске!</textarea></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-d" onclick="approveReject('Берик')">Подтвердить отказ и отправить</button>
+      <button class="btn btn-g" onclick="notify('Кандидат перемещён в отложенные')">Отложить</button>
+      <button class="btn btn-p btn-sm" onclick="notify('Пригласили Берика несмотря на скор — ваше решение')">Пригласить всё равно</button>
+    </div>
+  </div>
+
+  <!-- Candidate 2: borderline -->
+  <div class="card" style="margin-bottom:12px;border-left:3px solid var(--amber)">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="avatar" style="background:#FFF4E0;color:#B56F00">ЕК</div>
+        <div>
+          <div style="font-size:14px;font-weight:600">Ерлан Касымов</div>
+          <div style="font-size:12px;color:var(--g400)">Frontend Developer · hh.ru · вчера 18:30</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="score-circle"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="#F0F0F0" stroke-width="4"/><circle cx="22" cy="22" r="18" fill="none" stroke="#FF9F0A" stroke-width="4" stroke-dasharray="103" stroke-dashoffset="52" stroke-linecap="round"/></svg><div class="score-circle-text" style="color:#B56F00">50</div></div>
+        <span class="badge b-amber">Пограничный</span>
+      </div>
+    </div>
+    <div class="ai-box" style="margin-bottom:12px">
+      <div class="ai-hd">Claude не уверен — рекомендует уточнить</div>
+      <div class="ai-txt">3 года опыта, есть React, но TypeScript — только базовый. В продуктовой компании не работал — только аутсорс. Возможно, подойдёт если есть готовность к росту. Рекомендую короткий звонок.</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-p" onclick="notify('✅ Ерлан добавлен на короткий скрининг-звонок')">Пригласить на звонок</button>
+      <button class="btn btn-d" onclick="approveReject('Ерлан')">Отказ</button>
+      <button class="btn btn-g" onclick="notify('Отправлен уточняющий вопрос в WA')">Уточнить в WA</button>
+    </div>
+  </div>
+
+  <!-- Candidate 3 -->
+  <div class="card" style="border-left:3px solid var(--red)">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="avatar" style="background:#FFF0EF;color:var(--red)">АМ</div>
+        <div>
+          <div style="font-size:14px;font-weight:600">Айдар Мусин</div>
+          <div style="font-size:12px;color:var(--g400)">Frontend Developer · Telegram · вчера 14:10</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="score-circle"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="#F0F0F0" stroke-width="4"/><circle cx="22" cy="22" r="18" fill="none" stroke="#FF3B30" stroke-width="4" stroke-dasharray="103" stroke-dashoffset="82" stroke-linecap="round"/></svg><div class="score-circle-text" style="color:var(--red)">20</div></div>
+        <span class="badge b-red">Не подходит</span>
+      </div>
+    </div>
+    <div class="ai-box" style="margin-bottom:12px">
+      <div class="ai-hd">Claude рекомендует отказ</div>
+      <div class="ai-txt">Опыт 6 месяцев, в основном учебные проекты. React не использовал в коммерческих проектах. Не прошёл минимальный порог по опыту.</div>
+    </div>
+    <div class="fg"><label>Текст отказа</label><textarea class="fi fta">Здравствуйте, Айдар! Спасибо за интерес к вакансии. К сожалению, на текущую позицию мы ищем кандидатов с опытом от 3 лет коммерческой разработки. Рекомендуем откликнуться позже, когда накопите больше опыта. Удачи!</textarea></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-d" onclick="approveReject('Айдар')">Подтвердить отказ и отправить</button>
+      <button class="btn btn-g">Отложить</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ ANALYTICS ══════════ -->
+<div class="screen" id="analytics">
+  <div class="ph">
+    <div><div class="pt">Аналитика</div><div class="ps">Данные из реальной базы · Обновление в реальном времени</div></div>
+    <select class="btn btn-g"><option>За 30 дней</option><option>За 7 дней</option><option>За 90 дней</option></select>
+  </div>
+  <div class="g4">
+    <div class="metric"><div class="ml">Время найма</div><div class="mv">14д</div><div class="md up">↓ 9 дней vs план</div></div>
+    <div class="metric"><div class="ml">Стоимость найма</div><div class="mv">$180</div><div class="md up">↓ $340 vs план</div></div>
+    <div class="metric"><div class="ml">Конверсия бота</div><div class="mv">39%</div><div class="md up">↑ 12% vs ручной</div></div>
+    <div class="metric"><div class="ml">NPS кандидатов</div><div class="mv">74</div><div class="md up">↑ 18 пунктов</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ct">Воронка — все вакансии</div>
+      <div class="pbar"><div class="pbar-l">Откликов</div><div class="pbar-t"><div class="pbar-f" style="width:100%;background:var(--brand)"></div></div><div class="pbar-v">259</div></div>
+      <div class="pbar"><div class="pbar-l">Целевые</div><div class="pbar-t"><div class="pbar-f" style="width:52%;background:var(--brand)"></div></div><div class="pbar-v">134</div></div>
+      <div class="pbar"><div class="pbar-l">Бот ✓</div><div class="pbar-t"><div class="pbar-f" style="width:32%;background:var(--purple)"></div></div><div class="pbar-v">83</div></div>
+      <div class="pbar"><div class="pbar-l">Интервью</div><div class="pbar-t"><div class="pbar-f" style="width:14%;background:var(--amber)"></div></div><div class="pbar-v">36</div></div>
+      <div class="pbar"><div class="pbar-l">Оффер</div><div class="pbar-t"><div class="pbar-f" style="width:5%;background:var(--green)"></div></div><div class="pbar-v">12</div></div>
+    </div>
+    <div class="card">
+      <div class="ct">Эффективность источников</div>
+      <div style="display:flex;flex-direction:column;gap:0">
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--g50)"><span class="hh-b">hh</span><div style="flex:1;font-size:13px;font-weight:500">HeadHunter</div><div style="text-align:right"><div style="font-size:13px;font-weight:700;font-family:var(--mono)">210</div><div style="font-size:11px;color:var(--g400)">22% целевых</div></div></div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--g50)"><span class="tg-b">TG</span><div style="flex:1;font-size:13px;font-weight:500">Telegram</div><div style="text-align:right"><div style="font-size:13px;font-weight:700;font-family:var(--mono)">130</div><div style="font-size:11px;color:var(--green-d)">38% целевых</div></div></div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--g50)"><span style="background:var(--purple-l);color:var(--purple);font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px">ref</span><div style="flex:1;font-size:13px;font-weight:500">Реферал</div><div style="text-align:right"><div style="font-size:13px;font-weight:700;font-family:var(--mono)">80</div><div style="font-size:11px;color:var(--green-d)">41% целевых</div></div></div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 0"><span style="background:var(--g100);color:var(--g600);font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px">web</span><div style="flex:1;font-size:13px;font-weight:500">Сайт компании</div><div style="text-align:right"><div style="font-size:13px;font-weight:700;font-family:var(--mono)">60</div><div style="font-size:11px;color:var(--amber)">30% целевых</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CANDIDATE DETAIL MODAL -->
+<div class="modal-overlay" id="cand-modal" onclick="if(event.target===this)closeMod()">
+  <div class="modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="avatar" style="width:48px;height:48px;background:var(--brand-l);color:var(--brand);font-size:15px">МЖ</div>
+        <div><div style="font-size:17px;font-weight:700">Марат Жаксыбеков</div><div style="font-size:13px;color:var(--g400)">Senior React Developer · 5 лет опыта</div></div>
+      </div>
+      <button onclick="closeMod()" style="border:none;background:none;font-size:22px;cursor:pointer;color:var(--g400)">×</button>
+    </div>
+    <div class="it">
+      <div class="it-tab active" onclick="tab('ai')">AI-оценка</div>
+      <div class="it-tab" onclick="tab('dlg')">Диалог с ботом</div>
+      <div class="it-tab" onclick="tab('res')">Резюме hh.ru</div>
+    </div>
+    <div class="it-pane active" id="p-ai">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:14px;padding:14px;background:var(--green-l);border-radius:10px">
+        <div class="score-circle" style="width:56px;height:56px"><svg width="56" height="56" viewBox="0 0 56 56"><circle cx="28" cy="28" r="23" fill="none" stroke="#A3E9BE" stroke-width="5"/><circle cx="28" cy="28" r="23" fill="none" stroke="#30D158" stroke-width="5" stroke-dasharray="145" stroke-dashoffset="13" stroke-linecap="round"/></svg><div class="score-circle-text" style="font-size:16px;color:var(--green-d)">91</div></div>
+        <div><div style="font-size:15px;font-weight:700;color:var(--green-d)">Рекомендую звать на интервью</div><div style="font-size:12px;color:var(--green-d);opacity:.8;margin-top:2px">Высокая уверенность · Ответы конкретные</div></div>
+      </div>
+      <div class="ds"><div class="dl">Сильные стороны</div>
+        <div style="display:flex;flex-direction:column;gap:5px;margin-top:6px">
+          <div style="font-size:13px;display:flex;gap:7px"><span style="color:var(--green)">✓</span>5 лет коммерческого React + TypeScript в продуктовой компании</div>
+          <div style="font-size:13px;display:flex;gap:7px"><span style="color:var(--green)">✓</span>Вёл команду из 4 разработчиков без PM — соответствует вакансии</div>
+          <div style="font-size:13px;display:flex;gap:7px"><span style="color:var(--green)">✓</span>Называет конкретные метрики: 50к пользователей, нагрузка</div>
+        </div>
+      </div>
+      <div class="ds"><div class="dl">Вопросы для живого интервью</div>
+        <div style="display:flex;flex-direction:column;gap:5px;margin-top:6px">
+          <div style="font-size:13px;display:flex;gap:7px"><span style="color:var(--brand)">?</span>Как подходили к тестированию компонентов?</div>
+          <div style="font-size:13px;display:flex;gap:7px"><span style="color:var(--brand)">?</span>Зарплатные ожидания выше вилки — есть гибкость?</div>
+        </div>
+      </div>
+    </div>
+    <div class="it-pane" id="p-dlg">
+      <div style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto">
+        <div style="background:var(--g50);border-radius:8px;padding:10px;font-size:13px"><b style="color:var(--brand)">Бот:</b> Расскажите об опыте с React и TypeScript. Сколько лет в коммерческих проектах?</div>
+        <div style="background:var(--brand-l);border-radius:8px;padding:10px;font-size:13px"><b style="color:var(--brand-d)">Марат:</b> 5 лет. Последние 3 года в продуктовой компании, до этого аутсорс. TypeScript использую ежедневно уже 4 года</div>
+        <div style="background:var(--g50);border-radius:8px;padding:10px;font-size:13px"><b style="color:var(--brand)">Бот:</b> Расскажите об одном из ваших продуктов — роль, команда, пользователи?</div>
+        <div style="background:var(--brand-l);border-radius:8px;padding:10px;font-size:13px"><b style="color:var(--brand-d)">Марат:</b> Маркетплейс B2B для стройматериалов. Lead на фронте, команда 4 человека, ~50к активных пользователей</div>
+        <div style="background:var(--g50);border-radius:8px;padding:10px;font-size:13px"><b style="color:var(--brand)">Бот:</b> Какие зарплатные ожидания?</div>
+        <div style="background:var(--brand-l);border-radius:8px;padding:10px;font-size:13px"><b style="color:var(--brand-d)">Марат:</b> От 1 050 000 ₸ на руки</div>
+      </div>
+    </div>
+    <div class="it-pane" id="p-res">
+      <div style="padding:12px;background:var(--g50);border-radius:8px;font-size:13px;color:var(--g600);display:flex;align-items:center;gap:8px;margin-bottom:12px">
+        <span class="hh-b">hh</span> Резюме хранится на hh.ru · Ссылка сохранена в базе
+        <a href="#" style="color:var(--brand);font-weight:600;margin-left:auto" onclick="notify('Открываю резюме...');return false">Открыть →</a>
+      </div>
+      <div class="ds"><div class="dl">Должность</div><div class="dv">Senior Frontend Developer</div></div>
+      <div class="ds"><div class="dl">Опыт</div><div class="dv">5 лет 3 месяца</div></div>
+      <div class="ds"><div class="dl">Навыки</div><div><span class="tag">React</span><span class="tag">TypeScript</span><span class="tag">Redux</span><span class="tag">Node.js</span><span class="tag">Git</span></div></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-g" onclick="closeMod()">Закрыть</button>
+      <button class="btn btn-d btn-sm" onclick="closeMod();go('approvals');notify('Карточка перемещена в Решения')">Отказ →</button>
+      <button class="btn btn-p" onclick="closeMod();notify('✅ Марат приглашён на интервью')">Пригласить на интервью</button>
+    </div>
+  </div>
+</div>
+
+<div class="notif" id="notif"><span id="ntxt"></span></div>
+
+<script>
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const m={dash:0,vac:1,cands:2,bot:3,approvals:4,analytics:5};
+  if(id in m) document.querySelectorAll('.nav-tab')[m[id]].classList.add('active');
+}
+function notify(msg){
+  document.getElementById('ntxt').textContent=msg;
+  const el=document.getElementById('notif');
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),3200);
+}
+function showNewVac(){document.getElementById('vac-list').style.display='none';document.getElementById('vac-new').style.display='';document.getElementById('profile-review').style.display='none';setWizStep(1);}
+function hideNewVac(){document.getElementById('vac-list').style.display='';document.getElementById('vac-new').style.display='none';}
+function showProfileReview(){document.getElementById('vac-list').style.display='none';document.getElementById('profile-review').style.display='';document.getElementById('vac-new').style.display='none';}
+function hideProfileReview(){document.getElementById('vac-list').style.display='';document.getElementById('profile-review').style.display='none';}
+function setWizStep(n){
+  [1,2,3,4,5].forEach(i=>document.getElementById('wiz-'+i).style.display=(i===n?'':'none'));
+  document.getElementById('wiz-lbl').textContent=n;
+}
+function wizNext(step){
+  if(step===1){notify('📨 Бриф отправлен Асем Бековой');setWizStep(2);}
+  else if(step===2){
+    setWizStep(3);
+    const txt=document.getElementById('ai-gen-txt');
+    const steps=['Анализирую бриф от Асем Бековой...','Формирую профиль должности...','Создаю профиль кандидата...','Генерирую стоп-факторы...','Готово — проверьте!'];
+    let i=0;const iv=setInterval(()=>{txt.textContent=steps[i];i++;if(i>=steps.length){clearInterval(iv);document.getElementById('profiles-out').style.display='';}},650);
+  }
+  else if(step===3){setWizStep(4);}
+  else if(step===4){setWizStep(5);renderQs('q-wiz');}
+}
+function pubHH(){notify('✅ Опубликовано на hh.ru · ID #8847291');}
+function pubTG(){document.getElementById('btn-tg').textContent='✓ Опубликовано';document.getElementById('btn-tg').disabled=true;document.getElementById('pub-ok').style.display='';notify('✅ Пост в @company_jobs опубликован');}
+function finishWiz(){hideNewVac();notify('🚀 Вакансия запущена! Бот активирован');}
+function approveReject(name){notify(`Отказ ${name} отправлен · Сообщение ушло в WhatsApp`);document.querySelector('.nb.orange').textContent=parseInt(document.querySelector('.nb.orange').textContent)-1||'0';}
+
+let qs=['Расскажите об опыте с React и TypeScript. Сколько лет в коммерческих проектах?','Опишите один из продуктов, которые вы разрабатывали: роль, команда, масштаб.','Как вы работаете с дизайнером — от макета до верстки?','Как подходите к оптимизации производительности React-приложения?','Есть ли опыт с TypeScript в крупных проектах?','Какие зарплатные ожидания?','Когда готовы приступить?'];
+function renderQs(cid){
+  const el=document.getElementById(cid);
+  if(!el)return;
+  el.innerHTML=qs.map((q,i)=>`<div class="q-item"><div class="q-num">${String(i+1).padStart(2,'0')}</div><div style="flex:1"><div class="q-txt" id="qt-${cid}-${i}">${q}</div><textarea class="q-ea" id="qe-${cid}-${i}" style="display:none" rows="2">${q}</textarea></div><div style="display:flex;gap:2px"><button class="q-btn" onclick="editQ('${cid}',${i})">✎</button><button class="q-btn" style="color:var(--red)" onclick="delQ(${i},'${cid}')">✕</button></div></div>`).join('');
+}
+function editQ(cid,i){const txt=document.getElementById(`qt-${cid}-${i}`);const area=document.getElementById(`qe-${cid}-${i}`);if(area.style.display==='none'){area.style.display='';area.focus();txt.style.display='none';area.onblur=()=>{qs[i]=area.value.trim();txt.textContent=qs[i];area.style.display='none';txt.style.display='';}}}
+function delQ(i,cid){qs.splice(i,1);renderQs('q-wiz');renderQs('q-main');}
+function addQ(cid){qs.push('Новый вопрос...');renderQs(cid);}
+renderQs('q-main');
+
+let waStep=0;
+const waR=['Как вы работаете с дизайнером — от макета до верстки?','Есть ли опыт с TypeScript в крупных проектах?','Какие зарплатные ожидания?','✅ Спасибо за ответы! Рекрутер свяжется с вами в течение рабочего дня.'];
+function sendWA(){
+  const inp=document.getElementById('wi');
+  const txt=inp.value.trim();if(!txt)return;
+  const chat=document.getElementById('wc');
+  const t=new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
+  chat.innerHTML+=`<div class="wm wu">${txt}<div class="wt">${t}</div></div>`;
+  inp.value='';chat.scrollTop=chat.scrollHeight;
+  if(waStep<waR.length){setTimeout(()=>{chat.innerHTML+=`<div class="wm wb">${waR[waStep]}<div class="wt">${t}</div></div>`;chat.scrollTop=chat.scrollHeight;waStep++;},900);}
+}
+function showCandDetail(){document.getElementById('cand-modal').classList.add('open');tab('ai');}
+function closeMod(){document.getElementById('cand-modal').classList.remove('open');}
+function tab(id){
+  document.querySelectorAll('.it-tab').forEach((t,i)=>t.classList.toggle('active',['ai','dlg','res'][i]===id));
+  document.querySelectorAll('.it-pane').forEach(p=>p.classList.remove('active'));
+  document.getElementById('p-'+id).classList.add('active');
+}
+</script>
+</body>
+</html>
